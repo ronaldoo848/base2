@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Admin — Engeselt</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow: #FFCC00;
+  --yellow-dim: #BF9900;
+  --black: #0a0a0a;
+  --surface: #131313;
+  --surface2: #1c1c1c;
+  --surface3: #242424;
+  --border: rgba(255,204,0,0.15);
+  --border-hover: rgba(255,204,0,0.4);
+  --text: #e8e8e8;
+  --text-muted: #6b6b6b;
+  --red: #ff4444;
+  --green: #22c55e;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-display);
+  background: var(--black);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,204,0,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,204,0,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── LOGIN SCREEN ── */
+#loginScreen {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--black);
+}
+
+.login-box {
+  width: 100%; max-width: 400px;
+  padding: 48px 40px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  position: relative;
+}
+
+.login-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--yellow);
+}
+
+.login-logo {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 32px;
+}
+
+.login-logo-mark {
+  width: 36px; height: 36px;
+  background: var(--yellow);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; color: var(--black);
+}
+
+.login-logo-text { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+.login-logo-sub { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 2px; }
+
+.login-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+.login-subtitle { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 32px; }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+
+.field input {
+  width: 100%; padding: 12px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono); font-size: 13px;
+  outline: none; transition: border-color 0.2s;
+}
+
+.field input:focus { border-color: var(--yellow); }
+
+.btn-login {
+  width: 100%; padding: 14px;
+  background: var(--yellow); color: var(--black);
+  border: none; font-family: var(--font-display);
+  font-size: 13px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; cursor: pointer;
+  transition: all 0.2s; margin-top: 8px;
+}
+
+.btn-login:hover { background: #e6b800; }
+.btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.login-error {
+  margin-top: 12px; padding: 10px 14px;
+  background: rgba(255,68,68,0.1); border: 1px solid rgba(255,68,68,0.3);
+  color: var(--red); font-size: 12px; font-family: var(--font-mono);
+  display: none;
+}
+
+/* ── APP LAYOUT ── */
+#app { display: none; position: relative; z-index: 1; min-height: 100vh; }
+
+header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 60px;
+  background: rgba(10,10,10,0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-brand { display: flex; align-items: center; gap: 12px; }
+
+.brand-mark {
+  width: 28px; height: 28px;
+  background: var(--yellow);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 11px; color: var(--black);
+}
+
+.brand-name { font-size: 14px; font-weight: 700; }
+.brand-tag {
+  font-size: 9px; font-family: var(--font-mono);
+  color: var(--yellow); letter-spacing: 2px;
+  border: 1px solid rgba(255,204,0,0.3);
+  padding: 2px 6px;
+}
+
+.header-right { display: flex; align-items: center; gap: 16px; }
+
+.admin-badge {
+  font-size: 10px; font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.btn-logout {
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-mono); font-size: 10px;
+  cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+}
+
+.btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+/* ── MAIN ── */
+main { padding: 32px; max-width: 1200px; margin: 0 auto; }
+
+/* Stats bar */
+.stats-bar {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+
+.stat-item {
+  background: var(--surface);
+  padding: 20px 24px;
+}
+
+.stat-label { font-size: 9px; font-family: var(--font-mono); color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.stat-value { font-size: 28px; font-weight: 800; line-height: 1; }
+.stat-value.yellow { color: var(--yellow); }
+.stat-value.green { color: var(--green); }
+.stat-value.red { color: var(--red); }
+
+/* Sections grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.panel-title { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.panel-title span { color: var(--yellow); }
+
+.panel-body { padding: 20px; }
+
+/* Form fields */
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 9px; font-family: var(--font-mono); color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
+
+.form-input, .form-select {
+  width: 100%; padding: 10px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono); font-size: 12px;
+  outline: none; transition: border-color 0.2s;
+}
+
+.form-input:focus, .form-select:focus { border-color: var(--yellow); }
+.form-select { cursor: pointer; }
+.form-select option { background: var(--surface2); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn-primary {
+  width: 100%; padding: 12px;
+  background: var(--yellow); color: var(--black);
+  border: none; font-family: var(--font-display);
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+  margin-top: 4px;
+}
+
+.btn-primary:hover { background: #e6b800; }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.form-msg { font-size: 11px; font-family: var(--font-mono); margin-top: 10px; padding: 8px 12px; display: none; }
+.form-msg.ok { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: var(--green); display: block; }
+.form-msg.err { background: rgba(255,68,68,0.1); border: 1px solid rgba(255,68,68,0.3); color: var(--red); display: block; }
+
+/* ── USERS TABLE ── */
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+
+th {
+  padding: 10px 14px; text-align: left;
+  font-size: 9px; font-family: var(--font-mono);
+  color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+td {
+  padding: 12px 14px;
+  font-size: 12px; font-family: var(--font-mono);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: middle;
+}
+
+tr:hover td { background: rgba(255,204,0,0.02); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; font-size: 10px; font-weight: 600;
+  font-family: var(--font-mono); letter-spacing: 0.5px;
+}
+
+.badge-active { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+.badge-expired { background: rgba(255,68,68,0.1); color: var(--red); border: 1px solid rgba(255,68,68,0.3); }
+.badge-inactive { background: rgba(107,107,107,0.2); color: var(--text-muted); border: 1px solid rgba(107,107,107,0.3); }
+
+.dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.dot-red { background: var(--red); }
+.dot-gray { background: var(--text-muted); }
+
+.table-actions { display: flex; gap: 6px; }
+
+.btn-action {
+  padding: 4px 10px; font-size: 9px; font-family: var(--font-mono);
+  letter-spacing: 1px; border: 1px solid; cursor: pointer;
+  transition: all 0.15s; background: transparent; text-transform: uppercase;
+}
+
+.btn-revoke { border-color: rgba(255,68,68,0.4); color: var(--red); }
+.btn-revoke:hover { background: rgba(255,68,68,0.1); }
+
+.btn-renew { border-color: rgba(255,204,0,0.4); color: var(--yellow); }
+.btn-renew:hover { background: rgba(255,204,0,0.1); }
+
+.btn-delete { border-color: rgba(107,107,107,0.4); color: var(--text-muted); }
+.btn-delete:hover { border-color: var(--red); color: var(--red); }
+
+.empty-state {
+  padding: 40px; text-align: center;
+  color: var(--text-muted); font-family: var(--font-mono); font-size: 12px;
+}
+
+.empty-state .empty-icon { font-size: 32px; margin-bottom: 12px; opacity: 0.3; }
+
+/* Loading */
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(255,204,0,0.2);
+  border-top-color: var(--yellow);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  padding: 14px 20px; max-width: 360px;
+  background: var(--surface3); border-left: 3px solid var(--yellow);
+  font-family: var(--font-mono); font-size: 12px;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* Config notice */
+.config-notice {
+  background: rgba(255,204,0,0.06);
+  border: 1px solid rgba(255,204,0,0.2);
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--yellow);
+  line-height: 1.6;
+}
+
+.config-notice code {
+  background: rgba(255,204,0,0.15);
+  padding: 1px 5px;
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  main { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-mark">E</div>
+      <div>
+        <div class="login-logo-text">Engeselt</div>
+        <div class="login-logo-sub">SISTEMA DE GESTÃO</div>
+      </div>
+    </div>
+    <div class="login-title">Central Admin</div>
+    <div class="login-subtitle">// acesso restrito ao administrador</div>
+
+    <div class="field">
+      <label>E-mail</label>
+      <input type="email" id="adminEmail" placeholder="admin@engeselt.com.br" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-login" id="btnLogin" onclick="fazerLogin()">Entrar</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+
+  <header>
+    <div class="header-brand">
+      <div class="brand-mark">E</div>
+      <div class="brand-name">Engeselt</div>
+      <div class="brand-tag">CENTRAL ADMIN</div>
+    </div>
+    <div class="header-right">
+      <div class="admin-badge">// <span id="adminEmailDisplay"></span></div>
+      <button class="btn-logout" onclick="fazerLogout()">SAIR</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Aviso de configuração -->
+    <div class="config-notice" id="configNotice">
+      ⚙️ <strong>Configure o Supabase:</strong> Edite as variáveis <code>SUPABASE_URL</code> e <code>SUPABASE_ANON_KEY</code> no início do script deste arquivo. Crie as tabelas conforme as instruções no comentário do código.
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-label">Total de usuários</div>
+        <div class="stat-value yellow" id="statTotal">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Licenças ativas</div>
+        <div class="stat-value green" id="statAtivas">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Expiradas</div>
+        <div class="stat-value red" id="statExpiradas">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">Revogadas</div>
+        <div class="stat-value" id="statRevogadas">—</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Criar usuário -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Criar <span>Usuário</span></div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">Nome completo</label>
+            <input type="text" class="form-input" id="novoNome" placeholder="Ex: João Silva">
+          </div>
+          <div class="form-group">
+            <label class="form-label">E-mail de acesso</label>
+            <input type="email" class="form-input" id="novoEmail" placeholder="joao@empresa.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Senha inicial</label>
+            <input type="text" class="form-input" id="novaSenha" placeholder="Min. 6 caracteres">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Validade da licença</label>
+              <input type="date" class="form-input" id="novaValidade">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Plano</label>
+              <select class="form-select" id="novoPlano">
+                <option value="standard">Standard</option>
+                <option value="premium">Premium</option>
+                <option value="trial">Trial (7 dias)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" id="btnCriar" onclick="criarUsuario()">CRIAR USUÁRIO + LICENÇA</button>
+          <div class="form-msg" id="msgCriar"></div>
+        </div>
+      </div>
+
+      <!-- Gerenciar licença avulsa -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Gerenciar <span>Licença</span></div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">Selecionar usuário</label>
+            <select class="form-select" id="selectUsuarioLic">
+              <option value="">— carregando... —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nova data de validade</label>
+            <input type="date" class="form-input" id="novaValidadeLic">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status da licença</label>
+            <select class="form-select" id="statusLic">
+              <option value="active">Ativa</option>
+              <option value="revoked">Revogada</option>
+              <option value="suspended">Suspensa</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="btnAtualizar" onclick="atualizarLicenca()">ATUALIZAR LICENÇA</button>
+          <div class="form-msg" id="msgLic"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tabela de usuários -->
+    <div class="panel" style="margin-top: 24px;">
+      <div class="panel-header">
+        <div class="panel-title">Usuários <span>Cadastrados</span></div>
+        <button class="btn-action btn-renew" onclick="carregarUsuarios()" style="font-size:10px; padding: 5px 12px;">↺ ATUALIZAR</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Plano</th>
+              <th>Validade</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaUsuarios">
+            <tr><td colspan="6" class="empty-state"><div class="empty-icon">⏳</div>Carregando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  ⚙️  CONFIGURAÇÃO SUPABASE — edite aqui
+// ════════════════════════════════════════════════════════════════
+//
+//  1. Acesse https://supabase.com e crie um projeto gratuito
+//  2. Vá em Settings > API e copie a URL e a anon key
+//  3. Cole abaixo
+//
+//  4. No SQL Editor do Supabase, execute:
+//
+//  CREATE TABLE usuarios (
+//    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+//    nome TEXT NOT NULL,
+//    email TEXT UNIQUE NOT NULL,
+//    plano TEXT DEFAULT 'standard',
+//    licenca_status TEXT DEFAULT 'active',
+//    licenca_validade DATE NOT NULL,
+//    criado_em TIMESTAMPTZ DEFAULT NOW()
+//  );
+//
+//  5. Em Authentication > Providers, habilite Email/Password
+//  6. Em Authentication > Settings, desabilite "Email confirmations"
+//     (para facilitar nos testes; reative em produção)
+//
+// ════════════════════════════════════════════════════════════════
+
+const SUPABASE_URL    = 'https://knrnhvsmtilamvdtyzcq.supabase.co';
+const SUPABASE_KEY    = 'sb_publishable_2_RP52jMD-qkTPoTT_kcbA_dWqyKsWk';
+const SUPABASE_SECRET = 'sb_secret_qSRtTTyGgqHMmWBEKI2Z1g_tSfGYb-m';
+const ADMIN_EMAIL     = 'rsantosparticular@gmail.com';
+
+// ════════════════════════════════════════════════════════════════
+
+const sb = (() => {
+  const headers = () => ({
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${window._sbToken || SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+  });
+
+  const api = async (method, path, body) => {
+    const res = await fetch(`${SUPABASE_URL}${path}`, {
+      method,
+      headers: headers(),
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || data.error_description || JSON.stringify(data));
+    return data;
+  };
+
+  return {
+    auth: {
+      signIn: (email, password) =>
+        api('POST', '/auth/v1/token?grant_type=password', { email, password }),
+      signUp: async (email, password) => {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_SECRET,
+            'Authorization': `Bearer ${SUPABASE_SECRET}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password, email_confirm: true })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || data.error_description || JSON.stringify(data));
+        return data;
+      },
+      signOut: () => api('POST', '/auth/v1/logout', {})
+    },
+    from: (table) => ({
+      select: (cols='*') => api('GET', `/rest/v1/${table}?select=${cols}&order=criado_em.desc`),
+      insert: (row) => api('POST', `/rest/v1/${table}`, row),
+      update: (id, row) => api('PATCH', `/rest/v1/${table}?id=eq.${id}`, row),
+      delete: (id) => api('DELETE', `/rest/v1/${table}?id=eq.${id}`)
+    })
+  };
+})();
+
+// ── Estado ──
+let usuarios = [];
+
+// ── Login ──
+async function fazerLogin() {
+  const email = document.getElementById('adminEmail').value.trim();
+  const pass = document.getElementById('adminPass').value;
+  const btn = document.getElementById('btnLogin');
+  const errEl = document.getElementById('loginError');
+
+  if (!email || !pass) { mostrarErroLogin('Preencha e-mail e senha.'); return; }
+  if (email !== ADMIN_EMAIL) { mostrarErroLogin('Acesso negado: usuário não é administrador.'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  errEl.style.display = 'none';
+
+  try {
+    const res = await sb.auth.signIn(email, pass);
+    window._sbToken = res.access_token;
+    document.getElementById('adminEmailDisplay').textContent = email;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+
+    // Pré-preenche datas
+    const hoje = new Date();
+    const trintaDias = new Date(hoje); trintaDias.setDate(hoje.getDate() + 30);
+    document.getElementById('novaValidade').value = trintaDias.toISOString().split('T')[0];
+    document.getElementById('novaValidadeLic').value = trintaDias.toISOString().split('T')[0];
+
+    await carregarUsuarios();
+  } catch(e) {
+    mostrarErroLogin('E-mail ou senha incorretos.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
+}
+
+function mostrarErroLogin(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+async function fazerLogout() {
+  try { await sb.auth.signOut(); } catch(_) {}
+  window._sbToken = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('adminPass').value = '';
+}
+
+// Permite Enter no login
+document.getElementById('adminPass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') fazerLogin();
+});
+
+// ── Carregar usuários ──
+async function carregarUsuarios() {
+  const tbody = document.getElementById('tabelaUsuarios');
+  tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="spinner"></div></td></tr>';
+
+  try {
+    const data = await sb.from('usuarios').select('*');
+    usuarios = Array.isArray(data) ? data : [];
+    renderizarTabela();
+    popularSelectUsuarios();
+    atualizarStats();
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state"><div class="empty-icon">⚠️</div>Erro ao carregar: ${e.message}</td></tr>`;
+  }
+}
+
+function statusLicenca(u) {
+  if (u.licenca_status === 'revoked') return 'revoked';
+  if (u.licenca_status === 'suspended') return 'suspended';
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const val = new Date(u.licenca_validade + 'T00:00:00');
+  return val >= hoje ? 'active' : 'expired';
+}
+
+function renderizarTabela() {
+  const tbody = document.getElementById('tabelaUsuarios');
+
+  if (usuarios.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-icon">👤</div>Nenhum usuário cadastrado</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = usuarios.map(u => {
+    const st = statusLicenca(u);
+    const badgeMap = {
+      active:    `<span class="badge badge-active"><span class="dot dot-green"></span>ATIVA</span>`,
+      expired:   `<span class="badge badge-expired"><span class="dot dot-red"></span>EXPIRADA</span>`,
+      revoked:   `<span class="badge badge-inactive"><span class="dot dot-gray"></span>REVOGADA</span>`,
+      suspended: `<span class="badge badge-inactive"><span class="dot dot-gray"></span>SUSPENSA</span>`,
+    };
+
+    const val = u.licenca_validade ? u.licenca_validade.split('T')[0] : '—';
+    const planoLabel = { standard: 'Standard', premium: 'Premium', trial: 'Trial' }[u.plano] || u.plano;
+
+    return `<tr>
+      <td style="font-weight:600; color: #e8e8e8;">${esc(u.nome)}</td>
+      <td style="color: var(--text-muted);">${esc(u.email)}</td>
+      <td><span style="color: var(--yellow); font-size:10px;">${planoLabel}</span></td>
+      <td>${val}</td>
+      <td>${badgeMap[st] || badgeMap.revoked}</td>
+      <td>
+        <div class="table-actions">
+          ${st !== 'revoked' ? `<button class="btn-action btn-revoke" onclick="revogarDireto('${u.id}')">REVOGAR</button>` : `<button class="btn-action btn-renew" onclick="reativarDireto('${u.id}')">REATIVAR</button>`}
+          <button class="btn-action btn-delete" onclick="deletarUsuario('${u.id}', '${esc(u.nome)}')">DEL</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function atualizarStats() {
+  const total = usuarios.length;
+  const ativas = usuarios.filter(u => statusLicenca(u) === 'active').length;
+  const expiradas = usuarios.filter(u => statusLicenca(u) === 'expired').length;
+  const revogadas = usuarios.filter(u => ['revoked','suspended'].includes(statusLicenca(u))).length;
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statAtivas').textContent = ativas;
+  document.getElementById('statExpiradas').textContent = expiradas;
+  document.getElementById('statRevogadas').textContent = revogadas;
+}
+
+function popularSelectUsuarios() {
+  const sel = document.getElementById('selectUsuarioLic');
+  sel.innerHTML = '<option value="">— selecione —</option>' +
+    usuarios.map(u => `<option value="${u.id}">${esc(u.nome)} (${esc(u.email)})</option>`).join('');
+}
+
+// ── Criar usuário ──
+async function criarUsuario() {
+  const nome = document.getElementById('novoNome').value.trim();
+  const email = document.getElementById('novoEmail').value.trim();
+  const senha = document.getElementById('novaSenha').value.trim();
+  const validade = document.getElementById('novaValidade').value;
+  const plano = document.getElementById('novoPlano').value;
+  const btn = document.getElementById('btnCriar');
+  const msg = document.getElementById('msgCriar');
+
+  msg.className = 'form-msg'; msg.style.display = 'none';
+
+  if (!nome || !email || !senha || !validade) {
+    mostrarMsg(msg, 'Preencha todos os campos.', 'err'); return;
+  }
+  if (senha.length < 6) {
+    mostrarMsg(msg, 'Senha deve ter mínimo 6 caracteres.', 'err'); return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>&nbsp; Criando...';
+
+  try {
+    // 1. Cria o usuário no Auth do Supabase
+    await sb.auth.signUp(email, senha);
+
+    // 2. Insere na tabela usuarios
+    await sb.from('usuarios').insert({ nome, email, plano, licenca_validade: validade, licenca_status: 'active' });
+
+    mostrarMsg(msg, `✓ Usuário "${nome}" criado com sucesso!`, 'ok');
+    toast(`Usuário ${nome} criado!`);
+
+    // Limpa campos
+    ['novoNome','novoEmail','novaSenha'].forEach(id => document.getElementById(id).value = '');
+
+    await carregarUsuarios();
+  } catch(e) {
+    mostrarMsg(msg, 'Erro: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'CRIAR USUÁRIO + LICENÇA';
+  }
+}
+
+// ── Atualizar licença ──
+async function atualizarLicenca() {
+  const id = document.getElementById('selectUsuarioLic').value;
+  const validade = document.getElementById('novaValidadeLic').value;
+  const status = document.getElementById('statusLic').value;
+  const btn = document.getElementById('btnAtualizar');
+  const msg = document.getElementById('msgLic');
+
+  msg.className = 'form-msg'; msg.style.display = 'none';
+  if (!id) { mostrarMsg(msg, 'Selecione um usuário.', 'err'); return; }
+  if (!validade) { mostrarMsg(msg, 'Informe a data de validade.', 'err'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>&nbsp; Salvando...';
+
+  try {
+    await sb.from('usuarios').update(id, { licenca_validade: validade, licenca_status: status });
+    mostrarMsg(msg, '✓ Licença atualizada com sucesso!', 'ok');
+    toast('Licença atualizada!');
+    await carregarUsuarios();
+  } catch(e) {
+    mostrarMsg(msg, 'Erro: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'ATUALIZAR LICENÇA';
+  }
+}
+
+// ── Ações rápidas ──
+async function revogarDireto(id) {
+  if (!confirm('Revogar licença deste usuário?')) return;
+  try {
+    await sb.from('usuarios').update(id, { licenca_status: 'revoked' });
+    toast('Licença revogada.');
+    await carregarUsuarios();
+  } catch(e) { toast('Erro: ' + e.message); }
+}
+
+async function reativarDireto(id) {
+  const hoje = new Date(); hoje.setDate(hoje.getDate() + 30);
+  const val = hoje.toISOString().split('T')[0];
+  try {
+    await sb.from('usuarios').update(id, { licenca_status: 'active', licenca_validade: val });
+    toast('Licença reativada (+30 dias).');
+    await carregarUsuarios();
+  } catch(e) { toast('Erro: ' + e.message); }
+}
+
+async function deletarUsuario(id, nome) {
+  if (!confirm(`Deletar o usuário "${nome}" permanentemente?`)) return;
+  try {
+    await sb.from('usuarios').delete(id);
+    toast(`Usuário "${nome}" removido.`);
+    await carregarUsuarios();
+  } catch(e) { toast('Erro: ' + e.message); }
+}
+
+// ── Utils ──
+function mostrarMsg(el, txt, tipo) {
+  el.textContent = txt;
+  el.className = `form-msg ${tipo}`;
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
